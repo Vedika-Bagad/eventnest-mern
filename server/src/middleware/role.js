@@ -1,6 +1,3 @@
-const ApiError = require('../utils/ApiError');
-
-// Only allow admin users
 const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
