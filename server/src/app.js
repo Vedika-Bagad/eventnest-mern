@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const registrationRoutes = require('./routes/registrationRoutes');
+const checkinRoutes = require('./routes/checkinRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -22,6 +23,9 @@ app.use('/api/events', eventRoutes);
 
 // Registration routes
 app.use('/api', registrationRoutes);
+
+// Check-in route
+app.use('/api/checkin', checkinRoutes);
 
 // Error handler (must be last)
 app.use(errorHandler);

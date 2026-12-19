@@ -168,4 +168,54 @@ const getEventRegistrations = async (req, res, next) => {
   }
 };
 
-module.exports = { registerForEvent, cancelRegistration, getMyRegistrations, getEventRegistrations };
+// POST /api/checkin - admin only, check in a student by ticket code
+const checkIn = async (req, res, next) => {
+  try {
+    const { ticketCode } = req.body;
+
+    // Validate ticketCode is a non-empty string
+    if (typeof ticketCode !== 'string' || ticketCode.trim() === '') {
+      throw new ApiError(400, 'Ticket code is required.');
+    }
+
+    // Find registration by ticket code, populated with user and event details
+    const registration = await Registration.findOne({ ticketCode })
+      .populate('user', 'name email')
+      .populate('event', 'title');
+
+    if (!registration) {
+      throw new ApiError(404, 'Invalid ticket.');
+    }
+
+    // Reject if cancelled
+    if (registration.status === 'cancelled') {
+      throw new ApiError(400, 'Registration was cancelled.');
+    }
+
+    // Reject if already attended
+    if (registration.status === 'attended') {
+      throw new ApiError(409, 'Already checked in.');
+    }
+
+    // Mark as attended
+    registration.status = 'attended';
+    registration.checkedInAt = new Date();
+    await registration.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Check-in successful.',
+      student: {
+        name: registration.user.name,
+        email: registration.user.email
+      },
+      event: {
+        title: registration.event.title
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { registerForEvent, cancelRegistration, getMyRegistrations, getEventRegistrations, checkIn };
